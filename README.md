@@ -1,1 +1,25 @@
 # portfolio-site-
+
+Personal portfolio for Faraz Akhtar. Every entry on the resume gets its own full-screen animated card.
+
+## Structure
+
+- **Hero**: name, tagline and social links (GitHub, LinkedIn, Email, LeetCode)
+- **Highlights**: animated counters
+- **What's inside?**: an index of resume sections that links to each one
+- **Sections**: Education, Experience, Projects, Technical Skills, Research & Awards. Each section has a scroll-reveal heading followed by a stack of full-screen cards, one per item. On desktop the cards are sticky and stack over each other as you scroll. On small screens they flow normally.
+- **Footer**: contact
+
+## Editing content
+
+All content is in [`src/data/resume.ts`](src/data/resume.ts). Add, remove or reorder items there and the cards, index and menu update automatically. In `points`, wrap text in `**double asterisks**` to highlight it. Each item picks a `visual` (`halftone`, `wave`, `grid`, `rings`, `bars`, `scatter`) for its animated pixel canvas, and can show `stats` (animated counters) or a `badge`.
+
+## Run
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # outputs to dist/
+```
+
+Stack: Vite, React 19, TypeScript, Motion, Geist / Geist Mono / Geist Pixel fonts. Deploys to Vercel or Netlify as a static site with no extra configuration.
