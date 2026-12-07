@@ -280,7 +280,8 @@ a {
   min-height: 100svh;
   display: grid;
   place-items: center;
-  padding: 120px var(--pad) 120px;
+  /* bottom padding reserves room for the bottom-left gradient corner */
+  padding: clamp(84px, 13vh, 120px) var(--pad) clamp(110px, 22vh, 240px);
   overflow: hidden;
 }
 .hero-spot {
@@ -365,6 +366,17 @@ a {
 }
 
 /* stepped gradient corners */
+/* The animated wrappers cover the hero so they never take a grid row
+   and push the centred content off-centre. */
+.corner-anim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.corner-anim .orb {
+  pointer-events: auto;
+}
 .pixel-corner {
   position: absolute;
   z-index: 1;
@@ -372,14 +384,14 @@ a {
 .pixel-corner--tr {
   top: 0;
   right: 0;
-  width: min(28vw, 300px);
-  height: min(17vw, 180px);
+  width: min(28vw, 300px, 32vh);
+  height: min(17vw, 180px, 18vh);
 }
 .pixel-corner--bl {
   left: 0;
   bottom: 0;
-  width: min(38vw, 420px);
-  height: min(22vw, 230px);
+  width: min(38vw, 420px, 34vh);
+  height: min(22vw, 230px, 19vh);
 }
 .pixel-corner__shape {
   position: absolute;
@@ -835,13 +847,48 @@ button.orb {
 }
 
 /* ---------- responsive ---------- */
+/* tablets and small laptops: tiles as 3 + 2, both rows full width */
 @media (max-width: 1100px) {
   .index-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .index-tile {
+    grid-column: span 2;
+  }
+  .index-tile:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 
-@media (max-width: 899px), (max-height: 639px) {
+/* narrower laptops: give the text panel more room than the visual */
+@media (max-width: 1279px) {
+  .stack--sticky .card-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+
+/* shorter laptop screens: tighten the card so all text fits without scrolling */
+@media (max-height: 860px) {
+  .stack--sticky .card {
+    padding-top: 80px;
+  }
+  .stack--sticky .card-title {
+    font-size: min(8.6vw, 12.5vh);
+  }
+  .stack--sticky .card-title.pixel {
+    font-size: min(7.4vw, 11.5vh);
+  }
+  .stack--sticky .card-panel {
+    gap: 12px;
+    padding: 16px 20px 18px;
+  }
+  .stack--sticky .panel-points {
+    gap: 8px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 899px), (max-height: 719px) {
   .card {
     padding: 84px 18px 18px;
   }
@@ -877,8 +924,13 @@ button.orb {
   .index-grid {
     grid-template-columns: 1fr;
   }
-  .index-tile {
+  .index-tile,
+  .index-tile:nth-child(n + 4) {
+    grid-column: auto;
     min-height: 0;
+  }
+  .hero {
+    padding-bottom: calc(30vw + 28px);
   }
   .index-tile__title {
     margin-top: 24px;

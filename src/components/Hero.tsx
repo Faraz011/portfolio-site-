@@ -56,6 +56,7 @@ export function Hero() {
       <div className="hero-spot" aria-hidden />
 
       <motion.div
+        className="corner-anim"
         initial={{ x: 120, y: -120, opacity: 0 }}
         animate={{ x: 0, y: 0, opacity: 1 }}
         transition={{ duration: 1.1, delay: 0.3, ease: EASE }}
@@ -65,6 +66,7 @@ export function Hero() {
         </PixelCorner>
       </motion.div>
       <motion.div
+        className="corner-anim"
         initial={{ x: -120, y: 120, opacity: 0 }}
         animate={{ x: 0, y: 0, opacity: 1 }}
         transition={{ duration: 1.1, delay: 0.45, ease: EASE }}

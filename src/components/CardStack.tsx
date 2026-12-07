@@ -15,7 +15,7 @@ const OUT = [0.16, 1, 0.3, 1] as const
 export function CardStack({ section }: { section: Section }) {
   const ref = useRef<HTMLDivElement>(null)
   const n = section.items.length
-  const stacked = useMediaQuery('(min-width: 900px) and (min-height: 640px)')
+  const stacked = useMediaQuery('(min-width: 900px) and (min-height: 720px)')
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const onScreen = useInView(ref, { margin: '20% 0px 20% 0px' })
   const [active, setActive] = useState(0)
