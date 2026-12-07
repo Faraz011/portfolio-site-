@@ -888,8 +888,8 @@ button.orb {
   }
 }
 
-/* wide but short windows: keep the stacking cards, packed tighter so the
-   text still fits inside one screen */
+/* wide but short windows: smaller title and padding to free up room; text
+   only shrinks on cards that still overflow (see .is-tight below) */
 @media (max-height: 719px) {
   .stack--sticky .card {
     padding: 62px 2.4vw 2.4vw;
@@ -906,37 +906,38 @@ button.orb {
   .stack--sticky .card-title.pixel {
     font-size: min(7.4vw, 10vh);
   }
-  .stack--sticky .card-panel {
-    gap: 10px;
-    padding: 12px 18px 14px;
-  }
   .stack--sticky .panel-top {
     flex-direction: row;
     gap: 14px;
   }
-  .stack--sticky .panel-role strong {
-    font-size: clamp(1.05rem, 1.4vw, 1.35rem);
-  }
-  .stack--sticky .panel-org {
-    margin-top: 4px;
-  }
-  .stack--sticky .panel-points {
-    gap: 6px;
-    font-size: clamp(0.84rem, 0.95vw, 0.95rem);
-    line-height: 1.38;
-  }
-  .stack--sticky .tag {
-    padding: 3px 7px;
-  }
-  .stack--sticky .btn {
-    height: 34px;
-  }
-  .stack--sticky .btn-icon {
-    width: 34px;
-  }
   .stack--sticky .visual-stat__value {
     font-size: clamp(2.2rem, min(4.8vw, 9vh), 5rem);
   }
+}
+
+/* set by CardStack only on a card whose text doesn't fit at full size */
+.stack--sticky .card-panel.is-tight {
+  gap: 10px;
+  padding-top: 12px;
+  padding-bottom: 14px;
+}
+.stack--sticky .card-panel.is-tight .panel-top {
+  flex-direction: row;
+  gap: 14px;
+}
+.stack--sticky .card-panel.is-tight .panel-role strong {
+  font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+}
+.stack--sticky .card-panel.is-tight .panel-org {
+  margin-top: 4px;
+}
+.stack--sticky .card-panel.is-tight .panel-points {
+  gap: 6px;
+  font-size: clamp(0.86rem, 0.95vw, 0.95rem);
+  line-height: 1.38;
+}
+.stack--sticky .card-panel.is-tight .tag {
+  padding: 3px 7px;
 }
 
 /* narrow screens: one column, info above the visual */

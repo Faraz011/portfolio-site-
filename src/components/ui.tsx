@@ -114,7 +114,12 @@ export function useMediaQuery(q: string) {
     const on = () => setM(mq.matches)
     on()
     mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
+    // some browsers skip the change event on resize, so re-check on resize too
+    window.addEventListener('resize', on)
+    return () => {
+      mq.removeEventListener('change', on)
+      window.removeEventListener('resize', on)
+    }
   }, [q])
   return m
 }

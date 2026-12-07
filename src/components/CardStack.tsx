@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { THEMES, type Item, type Section } from '../data/resume'
 import { PixelField } from './PixelField'
@@ -67,6 +67,27 @@ function StackCard({
   const dim = useTransform(progress, range, covered ? [0, 0.55] : [0, 0])
   const radius = useTransform(progress, range, covered ? [0, 28] : [0, 0])
 
+  // Keep text full size; tighten this card only if its text overflows the panel.
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [tight, setTight] = useState(false)
+  useEffect(() => {
+    const p = panelRef.current
+    if (!p) return
+    const fit = () => {
+      // measure at full size, then let React own the class
+      const had = p.classList.contains('is-tight')
+      p.classList.remove('is-tight')
+      const overflows = p.scrollHeight > p.clientHeight + 1
+      if (had) p.classList.add('is-tight')
+      setTight(stacked && overflows)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(p)
+    document.fonts?.ready.then(fit)
+    return () => ro.disconnect()
+  }, [stacked])
+
   const words = item.title.split(' ')
   let letterIdx = 0
 
@@ -117,7 +138,8 @@ function StackCard({
 
       <div className="card-body">
         <motion.div
-          className="card-panel"
+          ref={panelRef}
+          className={`card-panel ${tight ? 'is-tight' : ''}`}
           variants={{ hidden: { clipPath: 'inset(0 0 100% 0)' }, show: { clipPath: 'inset(0 0 0% 0)' } }}
           transition={{ duration: 0.9, delay: 0.25, ease: [0.76, 0, 0.24, 1] }}
         >
