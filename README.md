@@ -7,7 +7,7 @@ Personal portfolio for Faraz Akhtar. Every entry on the resume gets its own full
 - **Hero**: name, tagline and social links (GitHub, LinkedIn, Email, LeetCode)
 - **Highlights**: animated counters
 - **What's inside?**: an index of resume sections that links to each one
-- **Sections**: Education, Experience, Projects, Technical Skills, Research & Awards. Each section has a scroll-reveal heading followed by a stack of full-screen cards, one per item. On desktop the cards are sticky and stack over each other as you scroll. On small screens they flow normally.
+- **Sections**: Education, Experience, Projects, Technical Skills, Research & Awards. Each section has a scroll-reveal heading followed by a stack of full-screen cards, one per item. The cards are sticky and stack over each other as you scroll. On small screens, where a card can be taller than the screen, it scrolls to its bottom edge first and then stays pinned while the next card covers it.
 - **Footer**: contact
 
 ## Editing content
