@@ -610,6 +610,15 @@ button.orb {
   height: 100svh;
   min-height: 0;
 }
+/* small screens: cards can be taller than the screen, so pin each one by its
+   bottom edge (--card-h comes from CardStack) and shrink it from the top of
+   the visible area */
+.stack--pinned .card {
+  --pin: min(0px, calc(100svh - var(--card-h, 100svh)));
+  position: sticky;
+  top: var(--pin);
+  transform-origin: 50% calc(-1 * var(--pin));
+}
 .card-dim {
   position: absolute;
   inset: 0;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { THEMES, type Item, type Section } from '../data/resume'
 import { PixelField } from './PixelField'
@@ -8,24 +8,64 @@ const pad = (n: number, w = 2) => String(n).padStart(w, '0')
 const OUT = [0.16, 1, 0.3, 1] as const
 
 /**
- * One full-screen card per resume item. On large screens the cards are
- * sticky siblings, so each new card slides up over the previous one while
- * the covered card shrinks and dims.
+ * Measures the cards so the scroll animation works whatever their height.
+ * Each card's height is also exposed to CSS as --card-h, which decides where
+ * a card taller than the screen gets pinned.
+ */
+function useStackGeometry(ref: RefObject<HTMLDivElement | null>) {
+  const [geo, setGeo] = useState<{ vh: number; heights: number[] }>({ vh: 0, heights: [] })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const cards = [...el.children] as HTMLElement[]
+    const measure = () => {
+      const vh = document.documentElement.clientHeight
+      const heights = cards.map((c) => c.offsetHeight)
+      cards.forEach((c, i) => c.style.setProperty('--card-h', `${heights[i]}px`))
+      setGeo((g) => (g.vh === vh && g.heights.join() === heights.join() ? g : { vh, heights }))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    cards.forEach((c) => ro.observe(c))
+    window.addEventListener('resize', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [ref])
+  return geo
+}
+
+/**
+ * One full-screen card per resume item. The cards are sticky siblings, so each
+ * new card slides up over the previous one while the covered card shrinks and
+ * dims. On large screens every card is exactly one screen tall. On small
+ * screens a card can be taller: it scrolls until its bottom edge is reached,
+ * then stays pinned there while the next card covers it.
  */
 export function CardStack({ section }: { section: Section }) {
   const ref = useRef<HTMLDivElement>(null)
   const n = section.items.length
-  const stacked = useMediaQuery('(min-width: 900px) and (min-height: 520px)')
+  const fitted = useMediaQuery('(min-width: 900px) and (min-height: 520px)')
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const onScreen = useInView(ref, { margin: '20% 0px 20% 0px' })
   const [active, setActive] = useState(0)
 
+  const { vh, heights } = useStackGeometry(ref)
+  const total = heights.reduce((a, b) => a + b, 0)
+  const travel = total - vh
+  // distance from the top of the stack to the bottom edge of card i
+  const bottomOf = (i: number) => heights.slice(0, i + 1).reduce((a, b) => a + b, 0)
+
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    setActive(n > 1 ? Math.round(v * (n - 1)) : 0)
+    if (n < 2 || travel <= 0) return setActive(0)
+    const middle = v * travel + vh / 2
+    const i = heights.findIndex((_, k) => middle < bottomOf(k))
+    setActive(i < 0 ? n - 1 : i)
   })
 
   return (
-    <div ref={ref} className={`stack ${stacked ? 'stack--sticky' : ''}`}>
+    <div ref={ref} className={`stack ${fitted ? 'stack--sticky' : 'stack--pinned'}`}>
       {section.items.map((item, i) => (
         <StackCard
           key={item.id}
@@ -34,9 +74,11 @@ export function CardStack({ section }: { section: Section }) {
           n={n}
           label={section.label}
           progress={scrollYProgress}
-          stacked={stacked}
+          // scroll progress at which the next card starts and finishes covering this one
+          cover={i < n - 1 && travel > 0 ? [(bottomOf(i) - vh) / travel, bottomOf(i) / travel] : null}
+          fitted={fitted}
           // animate the visual only for cards that can actually be seen
-          running={onScreen && (!stacked || Math.abs(i - active) <= 1)}
+          running={onScreen && Math.abs(i - active) <= 1}
         />
       ))}
     </div>
@@ -49,7 +91,8 @@ function StackCard({
   n,
   label,
   progress,
-  stacked,
+  cover,
+  fitted,
   running,
 }: {
   item: Item
@@ -57,15 +100,19 @@ function StackCard({
   n: number
   label: string
   progress: MotionValue<number>
-  stacked: boolean
+  cover: [number, number] | null
+  fitted: boolean
   running: boolean
 }) {
   const theme = THEMES[item.theme!]
-  const covered = stacked && n > 1 && i < n - 1
-  const range = covered ? [i / (n - 1), (i + 1) / (n - 1)] : [0, 1]
-  const scale = useTransform(progress, range, covered ? [1, 0.9] : [1, 1])
-  const dim = useTransform(progress, range, covered ? [0, 0.55] : [0, 0])
-  const radius = useTransform(progress, range, covered ? [0, 28] : [0, 0])
+  // 0 = fully visible, 1 = fully covered by the next card
+  const covered = useTransform(() => {
+    const v = progress.get()
+    return cover ? Math.min(1, Math.max(0, (v - cover[0]) / (cover[1] - cover[0]))) : 0
+  })
+  const scale = useTransform(covered, [0, 1], [1, 0.9])
+  const dim = useTransform(covered, [0, 1], [0, 0.55])
+  const radius = useTransform(covered, [0, 1], [0, 28])
 
   // Keep text full size; tighten this card only if its text overflows the panel.
   const panelRef = useRef<HTMLDivElement>(null)
@@ -79,14 +126,14 @@ function StackCard({
       p.classList.remove('is-tight')
       const overflows = p.scrollHeight > p.clientHeight + 1
       if (had) p.classList.add('is-tight')
-      setTight(stacked && overflows)
+      setTight(fitted && overflows)
     }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(p)
     document.fonts?.ready.then(fit)
     return () => ro.disconnect()
-  }, [stacked])
+  }, [fitted])
 
   const words = item.title.split(' ')
   let letterIdx = 0
@@ -97,7 +144,8 @@ function StackCard({
       style={{ '--card-bg': theme.bg, '--ink': theme.ink, scale, borderRadius: radius } as unknown as CSSProperties}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.35 }}
+      // tall cards on small screens may never be 35% visible at once
+      viewport={{ once: true, amount: fitted ? 0.35 : 0.15 }}
       aria-label={`${item.title}: ${item.kicker}`}
     >
       <motion.div className="card-dim" style={{ opacity: dim }} aria-hidden />
