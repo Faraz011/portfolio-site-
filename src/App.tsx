@@ -1,5 +1,6 @@
 import { MotionConfig, motion, useScroll, useSpring } from 'motion/react'
 import { sections } from './data/resume'
+import { GitHubActivity } from './components/GitHubActivity'
 import { Hero } from './components/Hero'
 import { Menu } from './components/Menu'
 import { Footer, ResumeSection, SectionIndex } from './components/Sections'
@@ -14,6 +15,7 @@ export default function App() {
       <main>
         <Hero />
         <SectionIndex />
+        <GitHubActivity />
         {sections.map((s, i) => (
           <ResumeSection key={s.id} section={s} index={i} />
         ))}

@@ -57,7 +57,7 @@ export function Menu() {
           >
             <div className="menu-grid">
               <ul className="menu-list">
-                {[{ id: 'top', label: 'Home', count: 0 }, ...sections.map((s) => ({ id: s.id, label: s.label, count: s.items.length })), { id: 'contact', label: 'Contact', count: 0 }].map(
+                {[{ id: 'top', label: 'Home', count: 0 }, { id: 'github', label: 'GitHub', count: 0 }, ...sections.map((s) => ({ id: s.id, label: s.label, count: s.items.length })), { id: 'contact', label: 'Contact', count: 0 }].map(
                   (s, i) => (
                     <motion.li
                       key={s.id}

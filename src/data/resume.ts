@@ -51,6 +51,8 @@ export const profile = {
   tagline:
     'B.Tech AI & ML at BIT Mesra. I build RAG pipelines, voice agents and LLM evals, plus the backends, queues and databases that keep them running in production.',
   email: 'akhtr.faraz@gmail.com',
+  /** Username for the GitHub activity matrix */
+  github: 'Faraz011',
   socials: [
     { label: 'GitHub', href: 'https://github.com/Faraz011' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/faraz-akhtar-288764365/' },
