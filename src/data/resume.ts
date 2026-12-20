@@ -187,8 +187,26 @@ const rawSections: Section[] = [
     id: 'projects',
     label: 'Projects',
     heading: ['Things I', 'built.'],
-    blurb: 'Projects that turned into real systems: a self-healing document pipeline, the platform behind BIT Mesra’s E-Summit, and a grant-winning payments middleware.',
+    blurb: 'Projects that turned into real systems: a real-time multiplayer game on serverless AWS, a self-healing document pipeline, the platform behind BIT Mesra’s E-Summit, and a grant-winning payments middleware.',
     items: [
+      {
+        id: 'patang-pench',
+        title: 'Patang Pench',
+        kicker: 'Real-Time Multiplayer Kite-Fighting Game',
+        org: 'JavaScript · three.js · AWS Lambda · API Gateway · DynamoDB',
+        period: 'Dec 2026',
+        points: [
+          'Browser game for Makar Sankranti: cut your rival’s kite string before they cut yours. Solo or **online 1 vs 1**, in plain JavaScript and **three.js/WebGL**.',
+          'Wrote the **rollback netcode**: both browsers run the same seeded **30-tick simulation** and send only hand movements. Your own input lands in about **0.07 s**, and wrong guesses are replayed once the real move arrives.',
+          'Match server is **serverless on AWS**: an API Gateway **WebSocket API**, a Node.js 22 **Lambda** and **DynamoDB**, where atomic conditional writes make sure no player is paired twice.',
+          'The match server is one **CloudFormation** template with least-privilege IAM and a **CloudWatch** dashboard and alarm. **Amplify** hosts the game.',
+        ],
+        tags: ['three.js', 'WebGL', 'WebSockets', 'Rollback Netcode', 'AWS Lambda', 'DynamoDB', 'CloudFormation', 'CloudWatch'],
+        badge: 'Rollback 1v1',
+        link: { label: 'Play', href: 'https://main.d2pliqd66gctku.amplifyapp.com' },
+        links: [{ label: 'GitHub', href: 'https://github.com/Faraz011/Kite_Game' }],
+        visual: 'wave',
+      },
       {
         id: 'samayak',
         title: 'Samayak',
